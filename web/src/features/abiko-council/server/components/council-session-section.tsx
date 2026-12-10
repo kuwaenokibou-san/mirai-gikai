@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { CouncilSession } from "../../shared/types";
 import {
   groupItemsByKind,
@@ -8,7 +9,8 @@ import { CouncilItemCard } from "./council-item-card";
 
 /**
  * 定例会1回分を「議事の流れ」に沿って表示する
- * ① 本会議に議案が出される → ② 一般質問 → ③ 委員会で審査 → ④ 本会議で採決
+ * STEP 1 本会議に議案が出される → STEP 2 一般質問 → STEP 3 委員会で審査 → STEP 4 本会議で採決
+ * 各ブロックに data-step を付け、ページ下部の STEP 1〜4 から移動できるようにしている
  */
 export function CouncilSessionSection({
   session,
@@ -55,28 +57,37 @@ export function CouncilSessionSection({
         />
       </ul>
 
-      {/* 賛否が分かれた議案（注目） */}
-      {divided.length > 0 && (
-        <div className="flex flex-col gap-3">
-          <h3 className="text-lg font-bold text-mirai-text">
-            賛否が分かれた案件
-          </h3>
-          <ul className="flex flex-col gap-3">
-            {divided.map((item) => (
-              <CouncilItemCard
-                key={`${item.kind}-${item.number}${item.suffix ?? ""}`}
-                item={item}
-              />
-            ))}
-          </ul>
-        </div>
-      )}
+      {/* STEP 1 */}
+      <div data-step="1" className="flex flex-col gap-3 scroll-mt-28">
+        <StepHeading step={1}>
+          本会議に出された案件
+          {session.status === "開会中" ? "（採決前）" : "（結果つき）"}
+        </StepHeading>
+        {groups.map((group) => (
+          <details
+            key={group.kind}
+            className="rounded-xl bg-mirai-surface-grouped p-3"
+          >
+            <summary className="cursor-pointer text-sm font-bold text-mirai-text">
+              {group.kind}（{group.items.length}件）
+            </summary>
+            <ul className="mt-3 flex flex-col gap-3">
+              {group.items.map((item) => (
+                <CouncilItemCard
+                  key={`${item.kind}-${item.number}${item.suffix ?? ""}`}
+                  item={item}
+                />
+              ))}
+            </ul>
+          </details>
+        ))}
+      </div>
 
-      {/* ① 一般質問 */}
-      <div className="flex flex-col gap-3">
-        <h3 className="text-lg font-bold text-mirai-text">
+      {/* STEP 2 */}
+      <div data-step="2" className="flex flex-col gap-3 scroll-mt-28">
+        <StepHeading step={2}>
           一般質問（本会議で議員が市政をただす）
-        </h3>
+        </StepHeading>
         {/* 臨時会などで一般質問がないときは、その旨を表示する */}
         {session.questions.length === 0 && (
           <p className="rounded-xl bg-white p-4 text-sm text-mirai-text-secondary shadow-sm">
@@ -111,11 +122,11 @@ export function CouncilSessionSection({
         </ul>
       </div>
 
-      {/* ② 委員会での審査 */}
-      <div className="flex flex-col gap-3">
-        <h3 className="text-lg font-bold text-mirai-text">
+      {/* STEP 3 */}
+      <div data-step="3" className="flex flex-col gap-3 scroll-mt-28">
+        <StepHeading step={3}>
           委員会での審査（議案ごとに担当の委員会で質疑）
-        </h3>
+        </StepHeading>
         <div className="overflow-x-auto rounded-xl bg-white shadow-sm">
           <table className="w-full text-left text-sm">
             <thead className="bg-mirai-surface-grouped text-xs text-mirai-text-subtle">
@@ -143,31 +154,36 @@ export function CouncilSessionSection({
         </div>
       </div>
 
-      {/* ③ 全案件と結果 */}
-      <div className="flex flex-col gap-3">
-        <h3 className="text-lg font-bold text-mirai-text">
-          {session.status === "開会中"
-            ? "提出された案件（採決前）"
-            : "すべての案件と採決結果"}
-        </h3>
-        {groups.map((group) => (
-          <details
-            key={group.kind}
-            className="rounded-xl bg-mirai-surface-grouped p-3"
-          >
-            <summary className="cursor-pointer text-sm font-bold text-mirai-text">
-              {group.kind}（{group.items.length}件）
-            </summary>
-            <ul className="mt-3 flex flex-col gap-3">
-              {group.items.map((item) => (
+      {/* STEP 4 採決（最終日の本会議） */}
+      <div data-step="4" className="flex flex-col gap-3 scroll-mt-28">
+        <StepHeading step={4}>採決（最終日の本会議）</StepHeading>
+        {summary.pending > 0 ? (
+          <p className="rounded-xl bg-white p-4 text-sm text-mirai-text-secondary shadow-sm">
+            まだ採決は行われていません（会期の最終日に採決されます）。
+          </p>
+        ) : (
+          <p className="rounded-xl bg-white p-4 text-sm text-mirai-text-secondary shadow-sm">
+            全会一致 {summary.unanimous}件・賛否が分かれた {summary.divided}件
+            {summary.noVote > 0 &&
+              `・採決なし（報告・撤回） ${summary.noVote}件`}
+            {divided.length === 0 && "。すべて全会一致で決まりました。"}
+          </p>
+        )}
+        {divided.length > 0 && (
+          <>
+            <p className="text-sm font-bold text-mirai-text">
+              賛否が分かれた案件
+            </p>
+            <ul className="flex flex-col gap-3">
+              {divided.map((item) => (
                 <CouncilItemCard
                   key={`${item.kind}-${item.number}${item.suffix ?? ""}`}
                   item={item}
                 />
               ))}
             </ul>
-          </details>
-        ))}
+          </>
+        )}
       </div>
 
       {/* 注記と出典 */}
@@ -195,6 +211,22 @@ export function CouncilSessionSection({
         </ul>
       </div>
     </section>
+  );
+}
+
+/** 「STEP 1」などの小さなラベルつきの見出し（下の説明の STEP 1〜4 と対応） */
+function StepHeading({
+  step,
+  children,
+}: {
+  step: number;
+  children: ReactNode;
+}) {
+  return (
+    <h3 className="flex flex-col gap-0.5 text-lg font-bold text-mirai-text">
+      <span className="text-xs font-bold text-primary-accent">STEP {step}</span>
+      <span>{children}</span>
+    </h3>
   );
 }
 

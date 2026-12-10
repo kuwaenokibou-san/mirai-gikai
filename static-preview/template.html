@@ -95,7 +95,11 @@ details .cards{margin-top:12px}
 .mem-grid dd{margin:0}
 .steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:0;margin:16px 0}
 @media(max-width:700px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.steps li{background:var(--card);border-radius:12px;padding:16px;font-size:14px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.steps button{display:block;width:100%;height:100%;text-align:left;font:inherit;font-size:14px;color:inherit;background:var(--card);border:0;border-radius:12px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.06);cursor:pointer}
+.steps button:hover{background:var(--soft)}.steps button:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.steps em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--acc);text-decoration:underline;margin-top:8px}
+.step{scroll-margin-top:96px}.step h3 small{display:block;font-size:12px;color:var(--acc)}
+.sub{font-weight:700;margin:16px 0 8px}
 .steps small{display:block;font-size:13px;font-weight:700;color:var(--acc)}.steps b{display:block;margin:2px 0}
 footer{margin-top:48px;background:linear-gradient(135deg,var(--g1),var(--g2));color:var(--ink)}
 footer .in{max-width:560px;margin:0 auto;padding:48px 24px 64px;text-align:center;font-size:14px}
@@ -141,10 +145,10 @@ footer .src a{overflow-wrap:anywhere}
       <h2>我孫子市議会での議論を、できる限りわかりやすく</h2>
       <p>みらい議会＠我孫子市は、オープンソースの「みらい議会」をもとに、我孫子市議会の定例会・一般質問・委員会の審査を、議事の流れに沿って紹介する非公式のサイトです。資料は我孫子市議会の公式サイトで公開されている情報を使っています。</p>
       <ol class="steps">
-        <li><small>STEP 1</small><b>本会議</b>市長が議案を提出し、説明します</li>
-        <li><small>STEP 2</small><b>一般質問</b>議員が市政について質問します</li>
-        <li><small>STEP 3</small><b>委員会</b>担当の委員会で議案を詳しく審査します</li>
-        <li><small>STEP 4</small><b>採決</b>最終日の本会議で可決・否決が決まります</li>
+        <li><button type="button" data-go="1"><small>STEP 1</small><b>本会議</b>市長が議案を提出し、説明します<em>表示中の会期で見る</em></button></li>
+        <li><button type="button" data-go="2"><small>STEP 2</small><b>一般質問</b>議員が市政について質問します<em>表示中の会期で見る</em></button></li>
+        <li><button type="button" data-go="3"><small>STEP 3</small><b>委員会</b>担当の委員会で議案を詳しく審査します<em>表示中の会期で見る</em></button></li>
+        <li><button type="button" data-go="4"><small>STEP 4</small><b>採決</b>最終日の本会議で可決・否決が決まります<em>表示中の会期で見る</em></button></li>
       </ol>
     </section>
   </div>
@@ -183,7 +187,8 @@ footer .src a{overflow-wrap:anywhere}
   const session = (s, id) => {
     const pending = s.items.filter(i => i.result === '審議中').length;
     const divided = s.items.filter(i => (i.no || 0) > 0);
-    const unanimous = s.items.length - pending - divided.length - s.items.filter(noVote).length;
+    const nv = s.items.filter(noVote).length;
+    const unanimous = s.items.length - pending - divided.length - nv;
     return `<section class="sess" id="${id}" role="tabpanel" aria-labelledby="tab-${esc(s.id)}" hidden>
       <span class="pill ${s.status === '開会中' ? 'open' : 'closed'}">${esc(s.status)}</span>
       <h2>${esc(s.name)}</h2><p class="period">会期：${esc(s.period)}</p>
@@ -191,15 +196,18 @@ footer .src a{overflow-wrap:anywhere}
         <li><b>${pending ? pending : unanimous}</b><span>${pending ? '審議中' : '全会一致'}</span></li>
         <li><b>${divided.length}</b><span>賛否が分かれた</span></li>
         <li><b>${s.questions.length}</b><span>一般質問した議員</span></li></ul>
-      ${divided.length ? `<h3>賛否が分かれた案件</h3><ul class="cards">${divided.map(card).join('')}</ul>` : ''}
-      <h3>一般質問（本会議で議員が市政をただす）</h3>
+      <div class="step" data-step="1"><h3><small>STEP 1</small>本会議に出された案件${s.status === '開会中' ? '（採決前）' : '（結果つき）'}</h3>
+      ${kinds.map(k => s.items.filter(i => i.kind === k)).filter(g => g.length).map(g => `<details><summary>${esc(g[0].kind)}（${g.length}件）</summary><ul class="cards">${g.map(card).join('')}</ul></details>`).join('')}</div>
+      <div class="step" data-step="2"><h3><small>STEP 2</small>一般質問（本会議で議員が市政をただす）</h3>
       ${s.questions.length ? '' : '<p class="empty">この会期には一般質問はありません。</p>'}
-      <ul class="cards">${s.questions.map(q => `<li class="card q"><div class="who"><b>${esc(q.date)}</b><strong>${esc(q.member)}議員</strong><span class="grp">${esc(q.group)}${q.type ? '・' + esc(q.type) : ''}</span></div>${q.topics ? `<ul>${q.topics.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ul>
-      <h3>委員会での審査（議案ごとに担当の委員会で質疑）</h3>
+      <ul class="cards">${s.questions.map(q => `<li class="card q"><div class="who"><b>${esc(q.date)}</b><strong>${esc(q.member)}議員</strong><span class="grp">${esc(q.group)}${q.type ? '・' + esc(q.type) : ''}</span></div>${q.topics ? `<ul>${q.topics.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ul></div>
+      <div class="step" data-step="3"><h3><small>STEP 3</small>委員会での審査（議案ごとに担当の委員会で質疑）</h3>
       <div class="scroll"><table><thead><tr><th>日付</th><th>委員会</th><th>審査した案件</th></tr></thead><tbody>
-        ${s.committees.map(c => `<tr><td class="nw">${esc(c.date)}</td><td class="nw"><b>${esc(c.name)}</b></td><td>${esc(c.items)}</td></tr>`).join('')}</tbody></table></div>
-      <h3>${s.status === '開会中' ? '提出された案件（採決前）' : 'すべての案件と採決結果'}</h3>
-      ${kinds.map(k => s.items.filter(i => i.kind === k)).filter(g => g.length).map(g => `<details><summary>${esc(g[0].kind)}（${g.length}件）</summary><ul class="cards">${g.map(card).join('')}</ul></details>`).join('')}
+        ${s.committees.map(c => `<tr><td class="nw">${esc(c.date)}</td><td class="nw"><b>${esc(c.name)}</b></td><td>${esc(c.items)}</td></tr>`).join('')}</tbody></table></div></div>
+      <div class="step" data-step="4"><h3><small>STEP 4</small>採決（最終日の本会議）</h3>
+      ${pending ? '<p class="empty">まだ採決は行われていません（会期の最終日に採決されます）。</p>'
+        : `<p class="empty">全会一致 ${unanimous}件・賛否が分かれた ${divided.length}件${nv ? `・採決なし（報告・撤回） ${nv}件` : ''}${divided.length ? '' : '。すべて全会一致で決まりました。'}</p>`}
+      ${divided.length ? `<p class="sub">賛否が分かれた案件</p><ul class="cards">${divided.map(card).join('')}</ul>` : ''}</div>
       <div class="notes">${(s.notes || []).map(n => `<p>※${esc(n)}</p>`).join('')}
         <p>※「ひとことで」は件名をもとにAIが作成したやさしい説明です。正確な内容は出典をご確認ください。</p>
         <p><b>出典（我孫子市公式ウェブサイト）：</b></p><ul>${s.sources.map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noreferrer">${esc(x.label)}</a></li>`).join('')}</ul></div>
@@ -222,6 +230,12 @@ footer .src a{overflow-wrap:anywhere}
   });
   addEventListener('hashchange', () => show(fromHash()));
   show(fromHash());
+  // STEP 1〜4 のボタン：表示中の会期の中の data-step へ移動
+  document.querySelector('.steps').addEventListener('click', e => {
+    const b = e.target.closest('[data-go]'); if (!b) return;
+    const t = document.querySelector(`section.sess:not([hidden]) [data-step="${b.dataset.go}"]`) || document.getElementById('sessions');
+    t.scrollIntoView({behavior: 'smooth', block: 'start'});
+  });
   document.getElementById('members').innerHTML = `<h2>議員名簿</h2><p class="period">${esc(D.ms.term)}／${esc(D.ms.asOf)}・50音順</p>
     <ul class="mem-grid">${D.members.map(m => `<li class="card"><div><span class="nm">${esc(m.name)}</span><span class="kn">${esc(m.kana)}</span>${m.role ? `<span class="role">${esc(m.role)}</span>` : ''}</div>
       <dl><dt>会派</dt><dd>${esc(m.group)}</dd><dt>政党</dt><dd>${esc(m.party)}</dd><dt>期数</dt><dd>${esc(m.terms)}期</dd><dt>委員会</dt><dd>${esc(m.committees)}</dd></dl></li>`).join('')}</ul>
