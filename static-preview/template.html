@@ -53,7 +53,7 @@ figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16p
 nav.jump ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:24px 0 0;margin:0}
 nav.jump a{display:block;background:var(--card);color:var(--acc);font-weight:700;font-size:14px;text-decoration:none;padding:10px 16px;border-radius:999px;box-shadow:0 1px 2px rgba(0,0,0,.06);min-height:44px}
 nav.jump a:focus-visible,summary:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
-section.sess,section.mem,section.about{padding:48px 0 8px}
+section.sess,section.mem{padding:48px 0 8px}section.about{padding:32px 0 0}
 .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 12px}
 .pill.open{background:var(--pri);color:var(--on)}.pill.closed{background:var(--line);color:var(--ink)}
 h2{font-size:clamp(24px,4vw,32px);line-height:1.2;margin:8px 0 4px;text-wrap:balance}
@@ -95,7 +95,7 @@ details .cards{margin-top:12px}
 .mem-grid dd{margin:0}
 .steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:0;margin:16px 0}
 @media(max-width:700px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.steps button{display:block;width:100%;height:100%;text-align:left;font:inherit;font-size:14px;color:inherit;background:var(--card);border:0;border-radius:12px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.06);cursor:pointer}
+.steps button{display:flex;flex-direction:column;justify-content:flex-start;width:100%;height:100%;text-align:left;font:inherit;font-size:14px;color:inherit;background:var(--card);border:0;border-radius:12px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.06);cursor:pointer}
 .steps button:hover{background:var(--soft)}.steps button:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
 .steps em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--acc);text-decoration:underline;margin-top:8px}
 .step{scroll-margin-top:96px}.step h3 small{display:block;font-size:12px;color:var(--acc)}
@@ -134,12 +134,7 @@ footer .src a{overflow-wrap:anywhere}
   </figure>
 
   <div class="wrap">
-    <div class="switch">
-      <p class="sw-ttl" id="sw-ttl">会期を選ぶ（令和8年）</p>
-      <div class="tabs" role="tablist" aria-labelledby="sw-ttl" id="tabs"></div>
-    </div>
-    <div id="sessions"></div>
-    <section class="mem" id="members"></section>
+    <!-- みらい議会＠我孫子市とは（STEP 1〜4 つき）を最初に置く -->
     <section class="about">
       <p class="lbl">みらい議会＠我孫子市とは</p>
       <h2>我孫子市議会での議論を、できる限りわかりやすく</h2>
@@ -151,6 +146,12 @@ footer .src a{overflow-wrap:anywhere}
         <li><button type="button" data-go="4"><small>STEP 4</small><b>採決</b>最終日の本会議で可決・否決が決まります<em>表示中の会期で見る</em></button></li>
       </ol>
     </section>
+    <div class="switch">
+      <p class="sw-ttl" id="sw-ttl">会期を選ぶ（令和8年）</p>
+      <div class="tabs" role="tablist" aria-labelledby="sw-ttl" id="tabs"></div>
+    </div>
+    <div id="sessions"></div>
+    <section class="mem" id="members"></section>
   </div>
 </main>
 

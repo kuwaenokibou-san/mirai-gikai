@@ -31,18 +31,19 @@ export default function Home() {
       {/* トップの大きな画像（キャプション・出典つき） */}
       <AbikoHero />
 
+      {/* みらい議会＠我孫子市とは（STEP 1〜4 つき）を最初に置く */}
       <Container>
-        <div className="flex flex-col gap-16 py-8">
+        <AboutAbikoGikai />
+      </Container>
+
+      <Container>
+        <div className="flex flex-col gap-16 pb-8">
           {/* 会期の切り替え＋選んだ会期の内容 */}
           <SessionSwitcher panels={panels} defaultId={DEFAULT_SESSION_ID} />
 
           {/* 議員名簿 */}
           <MemberList />
         </div>
-      </Container>
-
-      <Container>
-        <AboutAbikoGikai />
       </Container>
     </>
   );
