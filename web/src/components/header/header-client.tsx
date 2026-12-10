@@ -18,7 +18,10 @@ interface HeaderClientProps {
 
 export function HeaderClient({ difficultyLevel }: HeaderClientProps) {
   const pathname = usePathname();
-  const showDifficultySelector = isMainPage(pathname);
+  // みらい議会＠我孫子市: トップは市議会の内容で「難易度切り替え」を使わないため出さない
+  // （国会の法案ページ /bills では従来どおり表示する）
+  const showDifficultySelector =
+    isMainPage(pathname) && pathname !== routes.home();
   const showInterviewActions = isInterviewPage(pathname);
 
   // Headerは1ページに1つだけ常時マウントされるため、

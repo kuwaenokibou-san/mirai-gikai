@@ -12,6 +12,22 @@
 >   - 更新日の設定: `web/src/config/site-update.ts`（公開から1か月は1週間ごと、その後は3か月ごとに更新確認）
 > - トップ画像: `web/src/config/hero-image.ts`（現在は AI が生成した画像。最初の実写は Wikimedia Commons のパブリックドメイン写真）
 >
+> ### 手元でアプリ本体（Next.js 版）を動かす（Supabase なし・トップページのみ）
+>
+> トップページは Supabase を使わないので、仮の設定だけで表示できます。
+>
+> 1. `web/.env.local` を作り、次を書く（値は仮のもの）
+>    ```
+>    NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54421
+>    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=dummy-local-key
+>    SUPABASE_URL=http://127.0.0.1:54421
+>    SUPABASE_SECRET_KEY=dummy-local-secret
+>    NEXT_PUBLIC_WEB_URL=http://localhost:3000
+>    ```
+> 2. `npx pnpm@10 install` → `npm --prefix web run dev` → http://localhost:3000
+>
+> 国会の法案ページ（`/bills` など）やAIチャットは本家の機能で、Supabase が必要です（下の「セットアップ」参照）。
+>
 > 公開ページ（静的版）: https://claude.ai/artifact/2gutbwTB4FcvSPJYHwgzvs （作り方は [static-preview/README.md](./static-preview/README.md)）
 >
 > 本家サービス: https://gikai.team-mir.ai/
