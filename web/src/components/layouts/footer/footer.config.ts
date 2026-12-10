@@ -19,24 +19,25 @@ export type FooterPolicyLink = {
   file?: boolean;
 };
 
+// みらい議会＠我孫子市: チームみらい関連のリンクは外し、出典・本家・ソースコードへのリンクを置く
 export const primaryLinks: FooterLink[] = [
   {
     label: "TOP",
     href: routes.home(),
   },
   {
-    label: "みらい議会とは",
-    href: EXTERNAL_LINKS.ABOUT_NOTE,
+    label: "我孫子市議会（公式サイト）",
+    href: EXTERNAL_LINKS.ABIKO_COUNCIL,
     external: true,
   },
   {
-    label: "チームみらいについて",
-    href: EXTERNAL_LINKS.TEAM_MIRAI_ABOUT,
+    label: "本家「みらい議会」",
+    href: EXTERNAL_LINKS.UPSTREAM_SITE,
     external: true,
   },
   {
-    label: "寄附で応援する",
-    href: EXTERNAL_LINKS.DONATION,
+    label: "ソースコード（GitHub）",
+    href: EXTERNAL_LINKS.GITHUB_REPO,
     external: true,
   },
 ];

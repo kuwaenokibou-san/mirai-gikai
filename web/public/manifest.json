@@ -1,11 +1,11 @@
 {
-  "name": "みらい議会",
-  "short_name": "みらい議会",
-  "description": "国会で今どんな法案が検討されているか、わかりやすく伝えるプラットフォーム",
+  "name": "みらい議会＠我孫子市",
+  "short_name": "みらい議会＠我孫子",
+  "description": "我孫子市議会で今どんな議案が話し合われているか、わかりやすく伝えるサイト",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#F7F4F0",
-  "theme_color": "#2aa693",
+  "theme_color": "#2f6fb3",
   "orientation": "portrait-primary",
   "icons": [
     {

@@ -15,7 +15,7 @@ export function DesktopMenuLogo() {
       <div className="relative w-[116px] h-[98.38px]">
         <Image
           src="/img/logo.svg"
-          alt="みらい議会ロゴ"
+          alt="みらい議会＠我孫子市ロゴ"
           fill
           className="object-contain"
           priority
@@ -33,6 +33,7 @@ export function DesktopMenuLogo() {
           }}
         >
           みらい議会
+          <span className="block text-[20px] tracking-normal">＠我孫子市</span>
         </h1>
         <p
           className="font-bold text-black"
@@ -41,7 +42,7 @@ export function DesktopMenuLogo() {
             lineHeight: "2em",
           }}
         >
-          国会の議論をわかりやすく
+          我孫子市議会の議論をわかりやすく
         </p>
       </div>
     </Link>

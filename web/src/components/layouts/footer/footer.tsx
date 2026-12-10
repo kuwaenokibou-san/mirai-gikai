@@ -4,6 +4,9 @@ import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { EXTERNAL_LINKS } from "@/config/external-links";
+import { SITE_LAST_UPDATED, SITE_NEXT_UPDATE } from "@/config/site-update";
+import { formatJapaneseDate } from "@/features/abiko-council/shared/utils/next-update-date";
 import { isInterviewPage } from "@/lib/page-layout-utils";
 import { routes } from "@/lib/routes";
 import { policyLinks, primaryLinks } from "./footer.config";
@@ -21,6 +24,8 @@ export function Footer() {
         <FooterLogoSection />
         <FooterPrimaryLinks />
         <FooterPolicies />
+        <FooterNotice />
+        <FooterUpdateDates />
         <FooterCopyright />
       </div>
     </footer>
@@ -30,10 +35,10 @@ export function Footer() {
 function FooterLogoSection() {
   return (
     <div className="flex flex-col items-center text-center mb-9">
-      <Link href={routes.home()} aria-label="みらい議会 トップページ">
+      <Link href={routes.home()} aria-label="みらい議会＠我孫子市 トップページ">
         <Image
           src="/img/logo.svg"
-          alt="みらい議会"
+          alt="みらい議会＠我孫子市"
           width={150}
           height={128}
           className="h-auto"
@@ -100,10 +105,93 @@ function FooterPolicies() {
   );
 }
 
+/**
+ * 免責文言とソースコード公開先（FORK_GUIDELINES の必須要件 5・6）
+ */
+function FooterNotice() {
+  return (
+    <div className="mb-5 flex flex-col items-center gap-2 text-[12px] leading-relaxed text-slate-800">
+      <p className="font-bold">
+        これは政党チームみらいが運営しているものではありません
+      </p>
+      <p>
+        本サイトは我孫子市議会の公式サイトでもありません。資料は
+        <a
+          href={EXTERNAL_LINKS.ABIKO_COUNCIL}
+          target="_blank"
+          rel="noreferrer"
+          className="underline"
+        >
+          我孫子市議会の公式サイト
+        </a>
+        の公開情報をもとにしています。
+      </p>
+      <p>
+        ソースコード公開先（AGPL-3.0）：
+        <a
+          href={EXTERNAL_LINKS.GITHUB_REPO}
+          target="_blank"
+          rel="noreferrer"
+          className="underline break-all"
+        >
+          {EXTERNAL_LINKS.GITHUB_REPO}
+        </a>
+      </p>
+      <p>
+        fork 元：
+        <a
+          href={EXTERNAL_LINKS.UPSTREAM_REPO}
+          target="_blank"
+          rel="noreferrer"
+          className="underline"
+        >
+          team-mirai/mirai-gikai
+        </a>
+        （本家サービス：
+        <a
+          href={EXTERNAL_LINKS.UPSTREAM_SITE}
+          target="_blank"
+          rel="noreferrer"
+          className="underline"
+        >
+          みらい議会
+        </a>
+        ）
+      </p>
+    </div>
+  );
+}
+
+/**
+ * 最終更新日と次回更新予定日（web/src/config/site-update.ts で管理）
+ */
+function FooterUpdateDates() {
+  return (
+    <dl className="mb-5 flex flex-col items-center gap-1 text-[13px] font-semibold text-slate-800 md:flex-row md:gap-4">
+      <div className="flex gap-1">
+        <dt>最終更新日：</dt>
+        <dd>
+          <time dateTime={SITE_LAST_UPDATED}>
+            {formatJapaneseDate(SITE_LAST_UPDATED)}
+          </time>
+        </dd>
+      </div>
+      <div className="flex gap-1">
+        <dt>次回更新予定日：</dt>
+        <dd>
+          <time dateTime={SITE_NEXT_UPDATE}>
+            {formatJapaneseDate(SITE_NEXT_UPDATE)}
+          </time>
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
 function FooterCopyright() {
   return (
     <div className="text-center text-sm font-medium text-slate-800">
-      © 2025 Team Mirai All rights Reserved
+      みらい議会＠我孫子市（Team Mirai「みらい議会」の fork 版・AGPL-3.0）
     </div>
   );
 }

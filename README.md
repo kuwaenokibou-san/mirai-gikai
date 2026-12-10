@@ -1,4 +1,22 @@
-# みらい議会
+# みらい議会＠我孫子市
+
+> **これは政党チームみらいが運営しているものではありません。**
+>
+> 本リポジトリは [team-mirai/mirai-gikai](https://github.com/team-mirai/mirai-gikai)（AGPL-3.0）を fork し、
+> **2026年12月10日** に我孫子市議会向け「みらい議会＠我孫子市」へ改変したものです（AGPL-3.0 第5条(a)に基づく改変の明示）。
+>
+> - サービス名・ロゴ・テーマカラー・トップ画像を [FORK_GUIDELINES.md](./FORK_GUIDELINES.md) に沿って変更
+> - トップページを、我孫子市議会の定例会（議案・審議結果・一般質問・委員会審査・議員名簿）を議事の流れに沿って表示する内容に変更
+>   - データ: `web/src/features/abiko-council/shared/data/council-data.ts`（出典: [我孫子市議会](https://www.city.abiko.chiba.jp/shisei/shigikai/index.html)）
+> - フッターに免責文言・ソースコード公開先・最終更新日・次回更新予定日を表示
+>   - 更新日の設定: `web/src/config/site-update.ts`（公開から1か月は1週間ごと、その後は3か月ごとに更新確認）
+> - トップ画像: `web/src/config/hero-image.ts`（現在は AI が生成した画像。最初の実写は Wikimedia Commons のパブリックドメイン写真）
+>
+> 本家サービス: https://gikai.team-mir.ai/
+
+---
+
+# みらい議会（本家の README）
 
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/team-mirai-volunteer/mirai-gikai)
 [![codecov](https://codecov.io/gh/team-mirai/mirai-gikai/branch/develop/graph/badge.svg)](https://codecov.io/gh/team-mirai/mirai-gikai)

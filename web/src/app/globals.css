@@ -107,8 +107,9 @@
   --color-mirai-progress-fill: #a9e89d;
 
   /* Gradient endpoints */
-  --color-mirai-gradient-start: #64d8c6;
-  --color-mirai-gradient-end: #bcecd3;
+  /* みらい議会＠我孫子市: 手賀沼の水と緑をイメージした色 */
+  --color-mirai-gradient-start: #8cc4ea;
+  --color-mirai-gradient-end: #d6ecd9;
 
   /* Team Mirai brand (party design system) */
   --color-mirai-brand-teal: #30bca7;
@@ -139,8 +140,9 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: #2aa693;
-  --primary-accent: #0f8472;
+  /* みらい議会＠我孫子市のテーマ色（手賀沼ブルー） */
+  --primary: #2f6fb3;
+  --primary-accent: #1b4f86;
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);

@@ -27,4 +27,27 @@ describe("Footer", () => {
       routes.terms()
     );
   });
+
+  it("免責文言と fork 版自身のソースコード公開先を表示する", () => {
+    render(<Footer />);
+
+    expect(
+      screen.getByText("これは政党チームみらいが運営しているものではありません")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", {
+        name: "https://github.com/kuwaenokibou-san/mirai-gikai",
+      })
+    ).toHaveAttribute(
+      "href",
+      "https://github.com/kuwaenokibou-san/mirai-gikai"
+    );
+  });
+
+  it("最終更新日と次回更新予定日を表示する", () => {
+    render(<Footer />);
+
+    expect(screen.getByText("最終更新日：")).toBeInTheDocument();
+    expect(screen.getByText("次回更新予定日：")).toBeInTheDocument();
+  });
 });
