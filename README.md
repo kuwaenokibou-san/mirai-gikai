@@ -12,6 +12,8 @@
 >   - 更新日の設定: `web/src/config/site-update.ts`（公開から1か月は1週間ごと、その後は3か月ごとに更新確認）
 > - トップ画像: `web/src/config/hero-image.ts`（現在は AI が生成した画像。最初の実写は Wikimedia Commons のパブリックドメイン写真）
 >
+> 公開ページ（静的版）: https://claude.ai/artifact/2gutbwTB4FcvSPJYHwgzvs （作り方は [static-preview/README.md](./static-preview/README.md)）
+>
 > 本家サービス: https://gikai.team-mir.ai/
 
 ---
