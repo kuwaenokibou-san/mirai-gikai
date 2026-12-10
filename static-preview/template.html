@@ -44,6 +44,14 @@ header.top .bar{display:flex;align-items:center;justify-content:space-between;ga
 .hero .lead{max-width:36em;font-size:15px;margin:10px 0 0}
 .ai{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.62);color:#fff;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px}
 figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;font-size:13px;color:var(--sub);padding:6px 4px 0}
+.switch{padding:24px 0 0}
+.sw-ttl{font-size:13px;font-weight:700;color:var(--sub);margin:0 0 8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--acc);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tab[aria-selected=true]{background:var(--pri);border-color:var(--pri);color:var(--on)}
+.tab:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.tab .now{font-size:11px;border-radius:999px;padding:1px 7px;background:var(--yel);color:var(--ink)}
+.empty{background:var(--card);border-radius:12px;padding:16px;font-size:14px;color:var(--sub);margin:0}
 nav.jump ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:24px 0 0;margin:0}
 nav.jump a{display:block;background:var(--card);color:var(--acc);font-weight:700;font-size:14px;text-decoration:none;padding:10px 16px;border-radius:999px;box-shadow:0 1px 2px rgba(0,0,0,.06);min-height:44px}
 nav.jump a:focus-visible,.hdr-links a:focus-visible,summary:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
@@ -68,7 +76,7 @@ h3{font-size:18px;margin:32px 0 12px}
 .ttl{font-weight:700;margin:6px 0 0;font-size:15px}
 .plain{font-size:14px;color:var(--sub);margin:4px 0 0}
 dl.meta{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:13px;color:var(--muted);margin:8px 0 0}
-dl.meta div{display:flex}dl.meta dt::after{content:"："}dl.meta dd{margin:0}
+dl.meta div{display:flex}dl.meta dt{white-space:nowrap;flex:none}dl.meta dt::after{content:"："}dl.meta dd{margin:0}
 .q .who{font-size:15px}.q .who b{color:var(--acc)}.q .who strong{margin-left:8px}.q .grp{margin-left:8px;font-size:13px;color:var(--muted)}
 .q ul{margin:8px 0 0;padding-left:20px;font-size:14px;color:var(--sub)}
 .scroll{overflow-x:auto;background:var(--card);border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
@@ -125,11 +133,10 @@ footer .src a{overflow-wrap:anywhere}
   </figure>
 
   <div class="wrap">
-    <nav class="jump" aria-label="ページ内リンク"><ul>
-      <li><a href="#latest">最新の審議結果（9月議会）</a></li>
-      <li><a href="#current">開会中（12月議会）</a></li>
-      <li><a href="#members">議員名簿</a></li>
-    </ul></nav>
+    <div class="switch">
+      <p class="sw-ttl" id="sw-ttl">会期を選ぶ（令和8年）</p>
+      <div class="tabs" role="tablist" aria-labelledby="sw-ttl" id="tabs"></div>
+    </div>
     <div id="sessions"></div>
     <section class="mem" id="members"></section>
     <section class="about">
@@ -168,8 +175,9 @@ footer .src a{overflow-wrap:anywhere}
   const D = JSON.parse(document.getElementById('data').textContent);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const jp = v => { const [y,m,d] = v.split('-').map(Number); return `${y}年${m}月${d}日`; };
-  const label = it => `${it.kind}第${it.number}号`;
-  const badge = it => it.result === '審議中' ? 'b-pend' : it.result === '不採択' ? 'b-no' : (it.no || 0) > 0 ? 'b-div' : 'b-ok';
+  const label = it => `${it.kind}第${it.number}号${it.suffix || ''}`;
+  const noVote = it => it.result === '報告のみ（採決なし）' || it.result === '撤回';
+  const badge = it => it.result === '審議中' || noVote(it) ? 'b-pend' : it.result === '不採択' ? 'b-no' : (it.no || 0) > 0 ? 'b-div' : 'b-ok';
   const meta = (k, v) => v ? `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>` : '';
   const card = it => `<li class="card"><div class="row"><span class="lbl">${esc(label(it))}</span><span class="badge ${badge(it)}">${esc(it.result)}</span>${it.yes !== undefined ? `<span class="cnt">賛成${esc(it.yes)}・反対${esc(it.no)}</span>` : ''}</div>
     <p class="ttl">${esc(it.title)}</p>${it.plain ? `<p class="plain">ひとことで：${esc(it.plain)}</p>` : ''}
@@ -178,8 +186,8 @@ footer .src a{overflow-wrap:anywhere}
   const session = (s, id) => {
     const pending = s.items.filter(i => i.result === '審議中').length;
     const divided = s.items.filter(i => (i.no || 0) > 0);
-    const unanimous = s.items.length - pending - divided.length;
-    return `<section class="sess" id="${id}">
+    const unanimous = s.items.length - pending - divided.length - s.items.filter(noVote).length;
+    return `<section class="sess" id="${id}" role="tabpanel" aria-labelledby="tab-${esc(s.id)}" hidden>
       <span class="pill ${s.status === '開会中' ? 'open' : 'closed'}">${esc(s.status)}</span>
       <h2>${esc(s.name)}</h2><p class="period">会期：${esc(s.period)}</p>
       <ul class="tiles"><li><b>${s.items.length}</b><span>案件の数</span></li>
@@ -188,6 +196,7 @@ footer .src a{overflow-wrap:anywhere}
         <li><b>${s.questions.length}</b><span>一般質問した議員</span></li></ul>
       ${divided.length ? `<h3>賛否が分かれた案件</h3><ul class="cards">${divided.map(card).join('')}</ul>` : ''}
       <h3>一般質問（本会議で議員が市政をただす）</h3>
+      ${s.questions.length ? '' : '<p class="empty">この会期には一般質問はありません。</p>'}
       <ul class="cards">${s.questions.map(q => `<li class="card q"><div class="who"><b>${esc(q.date)}</b><strong>${esc(q.member)}議員</strong><span class="grp">${esc(q.group)}${q.type ? '・' + esc(q.type) : ''}</span></div>${q.topics ? `<ul>${q.topics.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ul>
       <h3>委員会での審査（議案ごとに担当の委員会で質疑）</h3>
       <div class="scroll"><table><thead><tr><th>日付</th><th>委員会</th><th>審査した案件</th></tr></thead><tbody>
@@ -199,7 +208,23 @@ footer .src a{overflow-wrap:anywhere}
         <p><b>出典（我孫子市公式ウェブサイト）：</b></p><ul>${s.sources.map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noreferrer">${esc(x.label)}</a></li>`).join('')}</ul></div>
     </section>`;
   };
-  document.getElementById('sessions').innerHTML = session(D.sep, 'latest') + session(D.dec, 'current');
+  // 会期ごとに中身を作り、タブで1つだけ表示する（URLの #session-◯◯ と連動）
+  document.getElementById('sessions').innerHTML = D.sessions.map(s => session(s, 'session-' + s.id)).join('');
+  document.getElementById('tabs').innerHTML = D.sessions.map(s => `<button type="button" class="tab" role="tab" id="tab-${esc(s.id)}" aria-controls="session-${esc(s.id)}" data-id="${esc(s.id)}">${esc(s.shortName)}${s.status === '開会中' ? '<span class="now">開会中</span>' : ''}</button>`).join('');
+  const ids = D.sessions.map(s => s.id);
+  const fromHash = () => { const h = location.hash.replace(/^#session-/, ''); return ids.includes(h) ? h : D.defaultId; };
+  const show = id => {
+    for (const s of ids) {
+      document.getElementById('session-' + s).hidden = s !== id;
+      document.getElementById('tab-' + s).setAttribute('aria-selected', String(s === id));
+    }
+  };
+  document.getElementById('tabs').addEventListener('click', e => {
+    const b = e.target.closest('.tab'); if (!b) return;
+    show(b.dataset.id); history.replaceState(null, '', '#session-' + b.dataset.id);
+  });
+  addEventListener('hashchange', () => show(fromHash()));
+  show(fromHash());
   document.getElementById('members').innerHTML = `<h2>議員名簿</h2><p class="period">${esc(D.ms.term)}／${esc(D.ms.asOf)}・50音順</p>
     <ul class="mem-grid">${D.members.map(m => `<li class="card"><div><span class="nm">${esc(m.name)}</span><span class="kn">${esc(m.kana)}</span>${m.role ? `<span class="role">${esc(m.role)}</span>` : ''}</div>
       <dl><dt>会派</dt><dd>${esc(m.group)}</dd><dt>政党</dt><dd>${esc(m.party)}</dd><dt>期数</dt><dd>${esc(m.terms)}期</dd><dt>委員会</dt><dd>${esc(m.committees)}</dd></dl></li>`).join('')}</ul>

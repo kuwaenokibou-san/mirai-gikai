@@ -11,7 +11,11 @@ export type VoteResult =
   | "賛成多数で認定"
   | "全会一致で同意"
   | "全会一致で採択"
+  | "賛成多数で採択"
+  | "全会一致で承認"
   | "不採択"
+  | "撤回"
+  | "報告のみ（採決なし）"
   | "審議中";
 
 /** 議案の種類 */
@@ -22,6 +26,8 @@ export type CouncilItem = {
   kind: ItemKind;
   /** 議案第◯号 の ◯ */
   number: number;
+  /** 「陳情第9号の1」の「の1」のような枝番 */
+  suffix?: string;
   title: string;
   /** 件名から分かる範囲のやさしい説明（AIが件名をもとに作成） */
   plain?: string;
@@ -64,6 +70,8 @@ export type CommitteeMeeting = {
 export type CouncilSession = {
   id: string;
   name: string;
+  /** 会期を切り替えるタブに出す短い名前（例：3月議会） */
+  shortName: string;
   /** 開会日〜閉会日 */
   period: string;
   status: "開会中" | "閉会";

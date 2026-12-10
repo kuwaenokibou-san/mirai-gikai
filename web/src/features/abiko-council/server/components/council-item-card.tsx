@@ -3,7 +3,13 @@ import { itemLabel } from "../../shared/utils/council-summary";
 
 /** 結果ごとのバッジの色（色はテーマのトークンを使う） */
 function resultBadgeClass(item: CouncilItem): string {
-  if (item.result === "審議中") return "bg-mirai-surface-muted text-mirai-text";
+  // 審議中・報告のみ・撤回は灰色
+  if (
+    item.result === "審議中" ||
+    item.result === "報告のみ（採決なし）" ||
+    item.result === "撤回"
+  )
+    return "bg-mirai-surface-muted text-mirai-text";
   if (item.result === "不採択")
     return "bg-stance-against-badge-bg text-stance-against";
   if ((item.no ?? 0) > 0) return "bg-mirai-badge-yellow text-mirai-text";
@@ -43,31 +49,31 @@ export function CouncilItemCard({ item }: { item: CouncilItem }) {
       <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-mirai-text-subtle">
         {item.committee && (
           <div className="flex gap-1">
-            <dt>審査した委員会：</dt>
+            <dt className="shrink-0">審査した委員会：</dt>
             <dd>{item.committee}</dd>
           </div>
         )}
         {item.proposer && (
           <div className="flex gap-1">
-            <dt>提出者：</dt>
+            <dt className="shrink-0">提出者：</dt>
             <dd>{item.proposer}議員</dd>
           </div>
         )}
         {item.against && item.against.length > 0 && (
           <div className="flex gap-1">
-            <dt>反対：</dt>
+            <dt className="shrink-0">反対：</dt>
             <dd>{item.against.map((n) => `${n}議員`).join("、")}</dd>
           </div>
         )}
         {item.left && item.left.length > 0 && (
           <div className="flex gap-1">
-            <dt>退席：</dt>
+            <dt className="shrink-0">退席：</dt>
             <dd>{item.left.map((n) => `${n}議員`).join("、")}</dd>
           </div>
         )}
         {item.note && (
           <div className="flex gap-1">
-            <dt>補足：</dt>
+            <dt className="shrink-0">補足：</dt>
             <dd>{item.note}</dd>
           </div>
         )}

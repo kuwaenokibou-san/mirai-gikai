@@ -64,7 +64,7 @@ export function CouncilSessionSection({
           <ul className="flex flex-col gap-3">
             {divided.map((item) => (
               <CouncilItemCard
-                key={`${item.kind}-${item.number}`}
+                key={`${item.kind}-${item.number}${item.suffix ?? ""}`}
                 item={item}
               />
             ))}
@@ -77,6 +77,12 @@ export function CouncilSessionSection({
         <h3 className="text-lg font-bold text-mirai-text">
           一般質問（本会議で議員が市政をただす）
         </h3>
+        {/* 臨時会などで一般質問がないときは、その旨を表示する */}
+        {session.questions.length === 0 && (
+          <p className="rounded-xl bg-white p-4 text-sm text-mirai-text-secondary shadow-sm">
+            この会期には一般質問はありません。
+          </p>
+        )}
         <ul className="flex flex-col gap-2">
           {session.questions.map((q) => (
             <li
@@ -155,7 +161,7 @@ export function CouncilSessionSection({
             <ul className="mt-3 flex flex-col gap-3">
               {group.items.map((item) => (
                 <CouncilItemCard
-                  key={`${item.kind}-${item.number}`}
+                  key={`${item.kind}-${item.number}${item.suffix ?? ""}`}
                   item={item}
                 />
               ))}

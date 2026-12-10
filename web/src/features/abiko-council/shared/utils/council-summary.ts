@@ -12,14 +12,26 @@ export type CouncilSummary = {
   divided: number;
   /** 審議中の件数 */
   pending: number;
+  /** 採決のない報告・撤回された件数 */
+  noVote: number;
 };
+
+/** 採決をしない結果（報告のみ・撤回） */
+const NO_VOTE_RESULTS = new Set<CouncilItem["result"]>([
+  "報告のみ（採決なし）",
+  "撤回",
+]);
 
 export function summarizeItems(items: CouncilItem[]): CouncilSummary {
   let unanimous = 0;
   let divided = 0;
   let pending = 0;
+  let noVote = 0;
   for (const item of items) {
-    if (item.result === "審議中") {
+    if (NO_VOTE_RESULTS.has(item.result)) {
+      // 採決がないものは「全会一致」に数えない
+      noVote += 1;
+    } else if (item.result === "審議中") {
       pending += 1;
     } else if ((item.no ?? 0) > 0) {
       // 反対が1人でもいれば「賛否が分かれた」とみなす
@@ -28,7 +40,7 @@ export function summarizeItems(items: CouncilItem[]): CouncilSummary {
       unanimous += 1;
     }
   }
-  return { total: items.length, unanimous, divided, pending };
+  return { total: items.length, unanimous, divided, pending, noVote };
 }
 
 /** 賛否が分かれた議案だけを取り出す */
@@ -48,7 +60,7 @@ export function groupItemsByKind(
   })).filter((group) => group.items.length > 0);
 }
 
-/** 「議案第7号」のような表示名 */
+/** 「議案第7号」「陳情第9号の1」のような表示名 */
 export function itemLabel(item: CouncilItem): string {
-  return `${item.kind}第${item.number}号`;
+  return `${item.kind}第${item.number}号${item.suffix ?? ""}`;
 }

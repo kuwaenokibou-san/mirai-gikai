@@ -15,8 +15,9 @@ const LAST_UPDATED = "2026-12-10";
 
 console.log(
   JSON.stringify({
-    sep: data.septemberSession,
-    dec: data.decemberSession,
+    // 会期（2月臨時会・3月・6月・9月・12月議会）を開かれた順に
+    sessions: data.allSessions,
+    defaultId: data.DEFAULT_SESSION_ID,
     members: data.councilMembers,
     ms: data.membersSource,
     last: LAST_UPDATED,
